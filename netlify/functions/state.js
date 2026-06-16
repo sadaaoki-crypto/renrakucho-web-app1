@@ -44,7 +44,10 @@ exports.handler = async (event) => {
 
     return response(405, { error: "この操作は使えません。" });
   } catch (error) {
-    return response(500, { error: "保存データを処理できませんでした。" });
+    return response(500, {
+      error: "保存データを処理できませんでした。",
+      detail: error && error.message ? error.message : String(error),
+    });
   }
 };
 
