@@ -1,5 +1,3 @@
-const { getStore } = require("@netlify/blobs");
-
 const STORE_NAME = "renrakucho";
 const DATA_KEY = "state";
 
@@ -51,14 +49,19 @@ exports.handler = async (event) => {
 };
 
 async function readState() {
-  const store = getStore(STORE_NAME);
+  const store = await getBlobStore();
   const saved = await store.get(DATA_KEY, { type: "json" });
   return saved ? normalizeState(saved) : defaultState;
 }
 
 async function writeState(state) {
-  const store = getStore(STORE_NAME);
+  const store = await getBlobStore();
   await store.setJSON(DATA_KEY, normalizeState(state));
+}
+
+async function getBlobStore() {
+  const { getStore } = await import("@netlify/blobs");
+  return getStore(STORE_NAME);
 }
 
 function normalizeState(value) {
