@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#27735f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="連絡帳" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>連絡帳Webアプリ</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="loginScreen" class="login-screen">
+      <main class="login-panel" aria-labelledby="loginTitle">
+        <p class="app-kicker">認定こども園 職員用</p>
+        <h1 id="loginTitle">連絡帳Webアプリ</h1>
+        <p class="login-note">名前を選んで入ります。入力者と閲覧者は自動で記録されます。</p>
+
+        <label for="loginUser">ログインする職員</label>
+        <select id="loginUser"></select>
+
+        <button id="loginButton" class="primary-button">ログイン</button>
+      </main>
+    </div>
+
+    <div id="appScreen" class="app-shell hidden">
+      <header class="app-header">
+        <div>
+          <p class="app-kicker">認定こども園 職員用</p>
+          <h1>連絡帳</h1>
+        </div>
+        <div class="user-area">
+          <div class="user-chip">
+            <span id="currentUserName"></span>
+            <small id="currentUserRole"></small>
+          </div>
+          <button id="logoutButton" class="ghost-button">ログアウト</button>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="画面切り替え">
+        <button class="tab-button active" data-tab="noticesTab">連絡一覧</button>
+        <button class="tab-button" data-tab="formTab">連絡入力</button>
+        <button id="adminTabButton" class="tab-button" data-tab="adminTab">管理画面</button>
+      </nav>
+
+      <main>
+        <section id="noticesTab" class="tab-panel">
+          <div class="toolbar">
+            <div>
+              <h2>連絡一覧</h2>
+              <p id="noticeCountText" class="muted"></p>
+            </div>
+            <button class="primary-button" data-tab-shortcut="formTab">新しい連絡</button>
+          </div>
+
+          <div class="filters" aria-label="絞り込み">
+            <button class="filter-button active" data-filter="today">今日</button>
+            <button class="filter-button" data-filter="yesterday">昨日</button>
+            <button class="filter-button" data-filter="week">今週</button>
+            <button class="filter-button" data-filter="unread">未確認</button>
+            <button class="filter-button" data-filter="all">すべて</button>
+          </div>
+
+          <div id="noticeList" class="notice-list"></div>
+        </section>
+
+        <section id="formTab" class="tab-panel hidden">
+          <div class="section-heading">
+            <h2>連絡入力</h2>
+            <p class="muted">1案件ごとに登録します。入力時間は自動で入ります。</p>
+          </div>
+
+          <form id="noticeForm" class="entry-form">
+            <div class="form-grid">
+              <label>
+                日付（自動）
+                <input id="noticeDate" class="auto-input" type="date" required readonly aria-readonly="true" />
+              </label>
+
+              <label>
+                時間（自動）
+                <input id="noticeTime" class="auto-input" type="text" readonly aria-readonly="true" />
+              </label>
+
+              <label>
+                記入者
+                <select id="writerSelect" required></select>
+              </label>
+
+              <label class="wide">
+                案件名
+                <input id="noticeTitle" type="text" maxlength="80" required placeholder="例：明日の園庭利用について" />
+              </label>
+
+              <div class="wide pencil-field" id="pencilField">
+                <div class="field-head">
+                  <label for="noticeBody">内容</label>
+                  <div class="input-tools">
+                    <button id="voiceInputButton" type="button" class="ghost-button">音声入力</button>
+                    <button id="pencilModeButton" type="button" class="ghost-button">手書き入力モード</button>
+                  </div>
+                </div>
+                <textarea
+                  id="noticeBody"
+                  rows="8"
+                  required
+                  inputmode="text"
+                  autocomplete="off"
+                  autocapitalize="sentences"
+                  enterkeyhint="done"
+                  placeholder="Apple Pencilでも入力できます。ここに連絡内容を書いてください。"
+                ></textarea>
+                <p id="voiceStatus" class="field-help">Apple Pencilや音声でも入力できます。</p>
+              </div>
+
+              <label>
+                確認状況
+                <select id="noticeStatus">
+                  <option value="未確認">未確認</option>
+                  <option value="確認中">確認中</option>
+                  <option value="確認済み">確認済み</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-button">登録する</button>
+              <button type="reset" class="ghost-button">入力を消す</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="adminTab" class="tab-panel hidden">
+          <div class="section-heading">
+            <h2>管理画面</h2>
+            <p class="muted">園長・主任だけが使えます。ここで記入者の選択肢も管理します。</p>
+          </div>
+
+          <form id="staffForm" class="staff-form">
+            <input type="hidden" id="editingStaffId" />
+            <label>
+              職員名
+              <input id="staffNameInput" type="text" required placeholder="例：田中先生" />
+            </label>
+            <label>
+              役割
+              <select id="staffRoleInput">
+                <option value="園長">園長</option>
+                <option value="主任">主任</option>
+                <option value="職員">職員</option>
+              </select>
+            </label>
+            <button id="staffSubmitButton" type="submit" class="primary-button">追加する</button>
+            <button id="staffCancelButton" type="button" class="ghost-button hidden">編集をやめる</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>職員名</th>
+                  <th>役割</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="noticeDialog" class="notice-dialog">
+      <article>
+        <div class="dialog-header">
+          <div>
+            <p id="dialogDate" class="app-kicker"></p>
+            <h2 id="dialogTitle"></h2>
+          </div>
+          <button id="closeDialogButton" class="icon-button" aria-label="閉じる">×</button>
+        </div>
+
+        <dl class="notice-meta">
+          <div>
+            <dt>記入者</dt>
+            <dd id="dialogWriter"></dd>
+          </div>
+          <div>
+            <dt>入力者</dt>
+            <dd id="dialogCreatedBy"></dd>
+          </div>
+          <div>
+            <dt>入力時間</dt>
+            <dd id="dialogCreatedAt"></dd>
+          </div>
+          <div>
+            <dt>確認状況</dt>
+            <dd id="dialogStatus"></dd>
+          </div>
+        </dl>
+
+        <div class="body-box">
+          <h3>内容</h3>
+          <p id="dialogBody"></p>
+        </div>
+
+        <div>
+          <h3>閲覧履歴</h3>
+          <div id="dialogViews" class="view-history"></div>
+        </div>
+
+        <div class="read-check-grid">
+          <section>
+            <h3>確認済み</h3>
+            <div id="dialogReadUsers" class="name-list"></div>
+          </section>
+          <section>
+            <h3>未確認者</h3>
+            <div id="dialogUnreadUsers" class="name-list"></div>
+          </section>
+        </div>
+      </article>
+    </dialog>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
